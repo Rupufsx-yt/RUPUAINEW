@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #e0f7fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 36px;
+            color: #00e5ff;
+            margin-right: 15px;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(79, 172, 254, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #b2ebf2;
+            margin-bottom: 20px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .listening {
+            background-color: #4CAF50;
+            box-shadow: 0 0 10px #4CAF50;
+        }
+        
+        .not-listening {
+            background-color: #f44336;
+        }
+        
+        .thinking {
+            background-color: #FF9800;
+            box-shadow: 0 0 10px #FF9800;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .card {
+            background: rgba(16, 20, 29, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            width: 100%;
+        }
+        
+        .conversation {
+            min-height: 300px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(10, 15, 25, 0.7);
+            border-radius: 10px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            background: rgba(79, 172, 254, 0.3);
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .jarvis-message {
+            background: rgba(0, 242, 254, 0.3);
+            margin-right: auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            color: #0f2027;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.4);
+        }
+        
+        button:disabled {
+            background: rgba(79, 172, 254, 0.3);
+            color: rgba(14, 32, 50, 0.5);
+            cursor: not-allowed;
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        .api-key {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            word-break: break-all;
+            display: none; /* Hidden as requested */
+        }
+        
+        .key-label {
+            color: #4facfe;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .commands {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .commands-title {
+            color: #4facfe;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .command-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .command-item {
+            padding: 5px;
+            background: rgba(79, 172, 254, 0.1);
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #b2ebf2;
+            font-size: 0.8rem;
+        }
+        
+        /* Animation */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .listening-animation {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .bar {
+            width: 4px;
+            height: 20px;
+            background-color: #4CAF50;
+            margin: 0 2px;
+            border-radius: 2px;
+            animation: soundBar 1.5s infinite ease-in-out;
+        }
+        
+        .bar:nth-child(1) { animation-delay: 0s; }
+        .bar:nth-child(2) { animation-delay: 0.2s; }
+        .bar:nth-child(3) { animation-delay: 0.4s; }
+        .bar:nth-child(4) { animation-delay: 0.6s; }
+        .bar:nth-child(5) { animation-delay: 0.8s; }
+        
+        @keyframes soundBar {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(2); }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .conversation {
+                min-height: 250px;
+                max-height: 250px;
+            }
+            
+            .command-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h1>Jarvis AI</h1>
+            </div>
+            <p class="subtitle">Your Intelligent Voice Assistant</p>
+            
+            <div class="status-indicator">
+                <div class="status-dot listening" id="status-dot"></div>
+                <span id="status-text">Listening...</span>
+            </div>
+            
+            <div class="listening-animation">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </header>
+        
+        <main>
+            <div class="card">
+                <div class="conversation" id="conversation">
+                    <div class="message jarvis-message">
+                        Hello, I am Jarvis. Your AI assistant is now online. How can I help you today?
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="listen-btn">
+                        <i class="fas fa-microphone"></i> Start Listening
+                    </button>
+                    <button id="stop-btn" disabled>
+                        <i class="fas fa-stop"></i> Stop
+                    </button>
+                </div>
+                
+                <div class="commands">
+                    <div class="commands-title">Try saying:</div>
+                    <div class="command-list">
+                        <div class="command-item">"Open Google"</div>
+                        <div class="command-item">"Open YouTube"</div>
+                        <div class="command-item">"Open Facebook"</div>
+                        <div class="command-item">"Open Instagram"</div>
+                        <div class="command-item">"Open Twitter"</div>
+                        <div class="command-item">"What's the time?"</div>
+                    </div>
+                </div>
+                
+                <div class="api-key">
+                    <div class="key-label">Deepseek R1 API Key:</div>
+                    <div>sk-caf29f3630dc4e57b9f4c1f18115db6d</div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>STARK INDUSTRIES | Advanced AI Technology</p>
+            <p>© 2023 Stark Industries. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const conversation = document.getElementById('conversation');
+            const listenBtn = document.getElementById('listen-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            // Check if browser supports Speech Recognition
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Your browser doesn't support speech recognition. Please use Chrome or Edge.");
+                return;
+            }
+            
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+            
+            const synthesis = window.speechSynthesis;
+            
+            // Add message to conversation
+            function addMessage(text, isUser) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'jarvis-message');
+                messageDiv.textContent = text;
+                conversation.appendChild(messageDiv);
+                conversation.scrollTop = conversation.scrollHeight;
+            }
+            
+            // Create robotic voice effect
+            function createRoboticVoice() {
+                // Get all available voices
+                const voices = synthesis.getVoices();
+                
+                // Create utterance with special settings for robotic effect
+                const utterance = new SpeechSynthesisUtterance();
+                
+                // Try to find a robotic-sounding voice
+                const roboticVoice = voices.find(voice => 
+                    voice.name.includes('Zira') || 
+                    voice.name.includes('David') ||
+                    voice.name.includes('Google UK English Male')
+                );
+                
+                if (roboticVoice) {
+                    utterance.voice = roboticVoice;
+                }
+                
+                // Adjust settings for robotic effect
+                utterance.rate = 0.9;  // Slightly slower
+                utterance.pitch = 0.8; // Lower pitch
+                utterance.volume = 1.0;
+                
+                return utterance;
+            }
+            
+            // Speak text with robotic voice
+            function speak(text) {
+                const utterance = createRoboticVoice();
+                utterance.text = text;
+                
+                // Change status to speaking
+                statusDot.classList.remove('listening');
+                statusDot.classList.remove('thinking');
+                statusDot.classList.add('not-listening');
+                statusText.textContent = 'Speaking...';
+                
+                utterance.onend = function() {
+                    // Change status back to listening
+                    statusDot.classList.remove('not-listening');
+                    statusDot.classList.add('listening');
+                    statusText.textContent = 'Listening...';
+                    recognition.start();
+                };
+                
+                synthesis.speak(utterance);
+            }
+            
+            // Process command with website opening functionality
+            function processCommand(command) {
+                command = command.toLowerCase();
+                
+                // Website commands
+                if (command.includes('open google')) {
+                    window.open('https://www.google.com', '_blank');
+                    return "Opening Google for you.";
+                } else if (command.includes('open youtube')) {
+                    window.open('https://www.youtube.com', '_blank');
+                    return "Opening YouTube for you.";
+                } else if (command.includes('open facebook')) {
+                    window.open('https://www.facebook.com', '_blank');
+                    return "Opening Facebook for you.";
+                } else if (command.includes('open instagram')) {
+                    window.open('https://www.instagram.com', '_blank');
+                    return "Opening Instagram for you.";
+                } else if (command.includes('open twitter') || command.includes('open x')) {
+                    window.open('https://www.twitter.com', '_blank');
+                    return "Opening Twitter for you.";
+                } else if (command.includes('open netflix')) {
+                    window.open('https://www.netflix.com', '_blank');
+                    return "Opening Netflix for you.";
+                } else if (command.includes('open amazon')) {
+                    window.open('https://www.amazon.com', '_blank');
+                    return "Opening Amazon for you.";
+                } else if (command.includes('open gmail')) {
+                    window.open('https://mail.google.com', '_blank');
+                    return "Opening Gmail for you.";
+                } else if (command.includes('open github')) {
+                    window.open('https://www.github.com', '_blank');
+                    return "Opening GitHub for you.";
+                } else if (command.includes('open linkedin')) {
+                    window.open('https://www.linkedin.com', '_blank');
+                    return "Opening LinkedIn for you.";
+                } else if (command.includes('open whatsapp')) {
+                    window.open('https://web.whatsapp.com', '_blank');
+                    return "Opening WhatsApp Web for you.";
+                }
+                
+                // Other commands
+                if (command.includes('hello') || command.includes('hi')) {
+                    return "Hello! How can I assist you today?";
+                } else if (command.includes('time')) {
+                    return `The current time is ${new Date().toLocaleTimeString()}.`;
+                } else if (command.includes('date')) {
+                    return `Today is ${new Date().toLocaleDateString()}.`;
+                } else if (command.includes('weather')) {
+                    return "I'm sorry, I cannot access real-time weather data in this demo version.";
+                } else if (command.includes('joke')) {
+                    return "Why don't scientists trust atoms? Because they make up everything!";
+                } else if (command.includes('thank')) {
+                    return "You're welcome! Is there anything else I can help with?";
+                } else if (command.includes('name')) {
+                    return "I am Jarvis, your AI assistant.";
+                } else if (command.includes('who made you') || command.includes('who created you')) {
+                    return "I was developed by Stark Industries.";
+                } else {
+                    return "I'm not sure how to help with that. Could you please rephrase?";
+                }
+            }
+            
+            // Start listening
+            listenBtn.addEventListener('click', function() {
+                recognition.start();
+                listenBtn.disabled = true;
+                stopBtn.disabled = false;
+                
+                statusDot.classList.add('listening');
+                statusText.textContent = 'Listening...';
+            });
+            
+            // Stop listening
+            stopBtn.addEventListener('click', function() {
+                recognition.stop();
+                listenBtn.disabled = false;
+                stopBtn.disabled = true;
+                
+                statusDot.classList.remove('listening');
+                statusDot.classList.remove('thinking');
+                statusDot.classList.add('not-listening');
+                statusText.textContent = 'Idle';
+            });
+            
+            // Speech recognition results
+            recognition.onresult = function(event) {
+                const transcript = event.results[event.results.length - 1][0].transcript;
+                
+                if (event.results[event.results.length - 1].isFinal) {
+                    addMessage(transcript, true);
+                    
+                    // Change status to thinking
+                    statusDot.classList.remove('listening');
+                    statusDot.classList.add('thinking');
+                    statusText.textContent = 'Thinking...';
+                    
+                    // Process after a short delay to simulate thinking
+                    setTimeout(() => {
+                        const response = processCommand(transcript);
+                        addMessage(response, false);
+                        speak(response);
+                    }, 1500);
+                }
+            };
+            
+            // Speech recognition errors
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error', event.error);
+                statusDot.classList.remove('listening');
+                statusDot.classList.remove('thinking');
+                statusDot.classList.add('not-listening');
+                statusText.textContent = 'Error: ' + event.error;
+                
+                listenBtn.disabled = false;
+                stopBtn.disabled = true;
+            };
+            
+            // Start listening automatically when page loads
+            recognition.start();
+            listenBtn.disabled = true;
+            stopBtn.disabled = false;
+            
+            // Initialize voices when they become available
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = function() {
+                    // Voices are now loaded
+                };
+            }
+        });
+    </script>
+</body>
+</html>
